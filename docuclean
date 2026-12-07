@@ -1,0 +1,22 @@
+local -aU CLEANROOTS=(
+	"${HOME}/Documents"
+	"${HOME}/Desktop"
+	"${HOME}/Library/Mobile Documents/com~apple~CloudDocs"
+)
+
+local CHECKDIR
+foreach CHECKDIR (${CLEANROOTS})
+do
+	[[ ! -d ${CHECKDIR} ]] && CLEANROOTS[${CLEANROOTS[(ie)${CHECKDIR}]}]=()
+done
+
+[[ ${1:l} == "-v" ]] && printf 'Examining %d objects in %s… ' $(($(find -Pd ${CLEANROOTS} -mindepth 1 2>/dev/null | wc -l))) "${(j:, :)CLEANROOTS[@]:t}"
+	# There’s a link test in here, so -P is explicit…
+find -Pd ${CLEANROOTS} -mindepth 1 \
+	\( \( -type l ! -exec /bin/test -e {} \; \) \
+	-o \( -name .DS_Store -type f \) \
+	-o \( -type d -empty \) \
+	\) -delete &>/dev/null #
+#	\) -print #
+[[ ${1:l} == "-v" ]] && printf 'retained %d.\n' $(($(find -Pd ${CLEANROOTS} -mindepth 1 2>/dev/null | wc -l)))
+return 0
